@@ -25,13 +25,14 @@ public partial class HospitalContext : DbContext
     public virtual DbSet<Prescription> Prescriptions { get; set; }
 
     public virtual DbSet<PrescriptionMedicament> PrescriptionMedicaments { get; set; }
+    
+    public virtual DbSet<AppUser> AppUsers { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        // Connection string is now configured in Program.cs via DI
+      
         if (!optionsBuilder.IsConfigured)
         {
-            // Fallback only for design-time operations
             optionsBuilder.UseSqlServer("Server=localhost,1433;Database=YourDatabaseName;User Id=sa;Password=VeryStrong!Passw0rd;TrustServerCertificate=True;Encrypt=True;");
         }
     }
@@ -106,6 +107,16 @@ public partial class HospitalContext : DbContext
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK__Prescript__IdPre__4222D4EF");
         });
+        
+        modelBuilder.Entity<AppUser>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.ToTable("AppUser");
+            entity.Property(e => e.Login).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Password).IsRequired().HasMaxLength(256);
+            entity.Property(e => e.RefreshToken).HasMaxLength(256);
+        });
+
 
         OnModelCreatingPartial(modelBuilder);
     }
